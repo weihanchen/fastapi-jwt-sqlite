@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastAPI JWT SQLite 測試界面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tab:hover {
+            background: #e9ecef;
+        }
+
+        .nav-tab.active {
+            background: white;
+            border-bottom: 3px solid #007bff;
+            color: #007bff;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,123,255,0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #545b62 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #f8f9fa;
+            padding-bottom: 10px;
+        }
+
+        .status {
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: 600;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .post-item, .user-item {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .post-item h4, .user-item h4 {
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+
+        .post-meta, .user-meta {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+
+        .post-content {
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .actions {
+            margin-top: 15px;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .api-info {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .api-info h4 {
+            color: #1976d2;
+            margin-bottom: 15px;
+        }
+
+        .endpoint {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 5px 0;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #007bff;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .quick-links {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .quick-links a {
+            display: inline-block;
+            margin: 10px;
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .quick-links a:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 FastAPI JWT SQLite 測試界面</h1>
+            <p>完整的API測試和操作界面 - 直接整合在FastAPI中</p>
+        </div>
+
+        <div class="quick-links">
+            <a href="/docs" target="_blank">📚 API 文件 (Swagger UI)</a>
+            <a href="/" target="_blank">🏠 根目錄</a>
+            <a href="/health" target="_blank">💚 健康檢查</a>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('auth', event)">身份驗證</button>
+            <button class="nav-tab" onclick="showTab('users', event)">使用者管理</button>
+            <button class="nav-tab" onclick="showTab('posts', event)">文章管理</button>
+            <button class="nav-tab" onclick="showTab('api', event)">API 資訊</button>
+        </div>
+
+        <!-- 身份驗證標籤 -->
+        <div id="auth" class="tab-content active">
+            <div class="card">
+                <h3>🔐 使用者登入</h3>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginUsername">使用者名稱</label>
+                        <input type="text" id="loginUsername" value="admin" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">密碼</label>
+                        <input type="password" id="loginPassword" value="admin" required>
+                    </div>
+                    <button type="submit" class="btn">登入</button>
+                </form>
+                <div id="loginStatus"></div>
+            </div>
+
+            <div class="card">
+                <h3>📝 使用者註冊</h3>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="regUsername">使用者名稱</label>
+                        <input type="text" id="regUsername" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmail">電子郵件</label>
+                        <input type="email" id="regEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regFullName">全名</label>
+                        <input type="text" id="regFullName">
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">密碼</label>
+                        <input type="password" id="regPassword" required>
+                    </div>
+                    <button type="submit" class="btn">註冊</button>
+                </form>
+                <div id="registerStatus"></div>
+            </div>
+
+            <div class="card">
+                <h3>👤 當前使用者資訊</h3>
+                <button class="btn btn-secondary" onclick="getCurrentUser()">取得使用者資訊</button>
+                <div id="currentUserInfo"></div>
+            </div>
+        </div>
+
+        <!-- 使用者管理標籤 -->
+        <div id="users" class="tab-content">
+            <div class="card">
+                <h3>👥 使用者列表</h3>
+                <button class="btn" onclick="getUsers()">取得使用者列表</button>
+                <div id="usersList"></div>
+            </div>
+
+            <div class="card">
+                <h3>✏️ 更新使用者資訊</h3>
+                <form id="updateUserForm">
+                    <div class="form-group">
+                        <label for="updateUserId">使用者ID</label>
+                        <input type="number" id="updateUserId" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="updateUsername">使用者名稱</label>
+                        <input type="text" id="updateUsername">
+                    </div>
+                    <div class="form-group">
+                        <label for="updateEmail">電子郵件</label>
+                        <input type="email" id="updateEmail">
+                    </div>
+                    <div class="form-group">
+                        <label for="updateFullName">全名</label>
+                        <input type="text" id="updateFullName">
+                    </div>
+                    <button type="submit" class="btn btn-success">更新使用者</button>
+                </form>
+                <div id="updateUserStatus"></div>
+            </div>
+
+            <div class="card">
+                <h3>🗑️ 刪除使用者</h3>
+                <form id="deleteUserForm">
+                    <div class="form-group">
+                        <label for="deleteUserId">使用者ID</label>
+                        <input type="number" id="deleteUserId" required>
+                    </div>
+                    <button type="submit" class="btn btn-danger">刪除使用者</button>
+                </form>
+                <div id="deleteUserStatus"></div>
+            </div>
+        </div>
+
+        <!-- 文章管理標籤 -->
+        <div id="posts" class="tab-content">
+            <div class="card">
+                <h3>📰 文章列表</h3>
+                <div class="form-group">
+                    <label for="postsLimit">顯示數量</label>
+                    <select id="postsLimit">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="publishedOnly" checked> 僅顯示已發布文章
+                    </label>
+                </div>
+                <button class="btn" onclick="getPosts()">取得文章列表</button>
+                <div id="postsList"></div>
+            </div>
+
+            <div class="card">
+                <h3>✍️ 建立新文章</h3>
+                <form id="createPostForm">
+                    <div class="form-group">
+                        <label for="postTitle">標題</label>
+                        <input type="text" id="postTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="postContent">內容</label>
+                        <textarea id="postContent" rows="5" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="postPublished"> 立即發布
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-success">建立文章</button>
+                </form>
+                <div id="createPostStatus"></div>
+            </div>
+
+            <div class="card">
+                <h3>📝 我的文章</h3>
+                <button class="btn" onclick="getMyPosts()">取得我的文章</button>
+                <div id="myPostsList"></div>
+            </div>
+
+            <div class="card">
+                <h3>✏️ 更新文章</h3>
+                <p style="color: #6c757d; margin-bottom: 15px;">
+                    💡 <strong>使用提示：</strong> 您可以點擊「我的文章」中的「載入編輯」按鈕來自動填充此表單，或者手動輸入文章ID進行編輯。
+                </p>
+                <form id="updatePostForm">
+                    <div class="form-group">
+                        <label for="updatePostId">文章ID</label>
+                        <input type="number" id="updatePostId" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="updatePostTitle">標題</label>
+                        <input type="text" id="updatePostTitle">
+                    </div>
+                    <div class="form-group">
+                        <label for="updatePostContent">內容</label>
+                        <textarea id="updatePostContent" rows="5"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="updatePostPublished"> 發布狀態
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-success">更新文章</button>
+                    <button type="button" class="btn btn-secondary" onclick="clearUpdatePostForm()">清除表單</button>
+                </form>
+                <div id="updatePostStatus"></div>
+            </div>
+
+            <div class="card">
+                <h3>🗑️ 刪除文章</h3>
+                <form id="deletePostForm">
+                    <div class="form-group">
+                        <label for="deletePostId">文章ID</label>
+                        <input type="number" id="deletePostId" required>
+                    </div>
+                    <button type="submit" class="btn btn-danger">刪除文章</button>
+                </form>
+                <div id="deletePostStatus"></div>
+            </div>
+        </div>
+
+        <!-- API 資訊標籤 -->
+        <div id="api" class="tab-content">
+            <div class="api-info">
+                <h4>🌐 API 端點資訊</h4>
+                <p>以下是可用的API端點和功能說明：</p>
+                
+                <h5>身份驗證 (Authentication)</h5>
+                <div class="endpoint">POST /auth/register - 使用者註冊</div>
+                <div class="endpoint">POST /auth/login - 使用者登入</div>
+                <div class="endpoint">GET /auth/me - 取得當前使用者資訊</div>
+                
+                <h5>使用者管理 (User Management)</h5>
+                <div class="endpoint">GET /users/ - 取得使用者列表 (需超級使用者權限)</div>
+                <div class="endpoint">GET /users/{user_id} - 取得特定使用者資訊</div>
+                <div class="endpoint">PUT /users/{user_id} - 更新使用者資訊</div>
+                <div class="endpoint">DELETE /users/{user_id} - 刪除使用者帳戶</div>
+                
+                <h5>文章管理 (Post Management)</h5>
+                <div class="endpoint">GET /posts/ - 取得文章列表</div>
+                <div class="endpoint">GET /posts/my-posts - 取得當前使用者的文章</div>
+                <div class="endpoint">GET /posts/{post_id} - 取得特定文章</div>
+                <div class="endpoint">POST /posts/ - 建立新文章</div>
+                <div class="endpoint">PUT /posts/{post_id} - 更新文章</div>
+                <div class="endpoint">DELETE /posts/{post_id} - 刪除文章</div>
+            </div>
+
+            <div class="card">
+                <h3>🔑 預設帳號</h3>
+                <p><strong>超級使用者帳號：</strong></p>
+                <ul>
+                    <li>使用者名稱：admin</li>
+                    <li>密碼：admin</li>
+                    <li>電子郵件：admin@example.com</li>
+                </ul>
+                <p>使用此帳號可以測試所有功能，包括使用者管理和文章管理。</p>
+            </div>
+
+            <div class="card">
+                <h3>📊 API 狀態測試</h3>
+                <button class="btn" onclick="testAPIStatus()">測試 API 連接</button>
+                <div id="apiStatus"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全域變數
+        let currentToken = null;
+        const API_BASE_URL = window.location.origin; // 自動偵測當前域名
+
+        // 工具函數
+        function showStatus(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+
+        function showLoading(elementId) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = '<div class="loading"><div class="spinner"></div>載入中...</div>';
+        }
+
+        function clearStatus(elementId) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = '';
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleString('zh-TW');
+        }
+
+        // 標籤切換
+        function showTab(tabName, event = null) {
+            // 隱藏所有標籤內容
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            // 移除所有標籤的active狀態
+            const navTabs = document.querySelectorAll('.nav-tab');
+            navTabs.forEach(tab => tab.classList.remove('active'));
+            
+            // 顯示選中的標籤內容
+            document.getElementById(tabName).classList.add('active');
+            
+            // 設定選中標籤的active狀態（只有在點擊事件時才設定）
+            if (event && event.target) {
+                event.target.classList.add('active');
+            } else {
+                // 如果沒有事件物件，找到對應的標籤按鈕並設定active狀態
+                const targetTab = document.querySelector(`[onclick*="showTab('${tabName}'"]`);
+                if (targetTab) {
+                    targetTab.classList.add('active');
+                }
+            }
+        }
+
+        // API 請求函數
+        async function apiRequest(endpoint, options = {}) {
+            const url = `${API_BASE_URL}${endpoint}`;
+            const defaultOptions = {
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            };
+
+            if (currentToken) {
+                defaultOptions.headers['Authorization'] = `Bearer ${currentToken}`;
+            }
+
+            const finalOptions = { ...defaultOptions, ...options };
+
+            try {
+                const response = await fetch(url, finalOptions);
+                
+                // 處理刪除操作（HTTP 204 無內容回應）
+                if (response.status === 204) {
+                    return { success: true, message: "操作成功" };
+                }
+                
+                // 檢查回應是否有內容
+                const contentType = response.headers.get("content-type");
+                if (contentType && contentType.includes("application/json")) {
+                    const data = await response.json();
+                    
+                    if (!response.ok) {
+                        throw new Error(data.detail || `HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    
+                    return data;
+                } else {
+                    // 非JSON回應
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    return { success: true, message: "操作成功" };
+                }
+            } catch (error) {
+                throw new Error(`API 請求失敗: ${error.message}`);
+            }
+        }
+
+        // 身份驗證功能
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearStatus('loginStatus');
+            showLoading('loginStatus');
+
+            try {
+                const loginData = {
+                    username: document.getElementById('loginUsername').value,
+                    password: document.getElementById('loginPassword').value
+                };
+
+                const response = await apiRequest('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify(loginData)
+                });
+
+                currentToken = response.access_token;
+                localStorage.setItem('token', currentToken);
+                
+                showStatus('loginStatus', '✅ 登入成功！', 'success');
+                
+                // 自動取得使用者資訊
+                setTimeout(() => getCurrentUser(), 1000);
+                
+            } catch (error) {
+                showStatus('loginStatus', `❌ 登入失敗: ${error.message}`, 'error');
+            }
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearStatus('registerStatus');
+            showLoading('registerStatus');
+
+            try {
+                const userData = {
+                    username: document.getElementById('regUsername').value,
+                    email: document.getElementById('regEmail').value,
+                    full_name: document.getElementById('regFullName').value,
+                    password: document.getElementById('regPassword').value
+                };
+
+                await apiRequest('/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify(userData)
+                });
+
+                showStatus('registerStatus', '✅ 註冊成功！請使用新帳號登入。', 'success');
+                document.getElementById('registerForm').reset();
+                
+            } catch (error) {
+                showStatus('registerStatus', `❌ 註冊失敗: ${error.message}`, 'error');
+            }
+        });
+
+        async function getCurrentUser() {
+            if (!currentToken) {
+                showStatus('currentUserInfo', '❌ 請先登入', 'error');
+                return;
+            }
+
+            showLoading('currentUserInfo');
+
+            try {
+                const user = await apiRequest('/auth/me');
+                
+                const userInfo = `
+                    <div class="user-item">
+                        <h4>👤 ${user.username}</h4>
+                        <div class="user-meta">
+                            <strong>ID:</strong> ${user.id} | 
+                            <strong>電子郵件:</strong> ${user.email} | 
+                            <strong>全名:</strong> ${user.full_name || '未設定'} | 
+                            <strong>狀態:</strong> ${user.is_active ? '✅ 啟用' : '❌ 停用'} | 
+                            <strong>權限:</strong> ${user.is_superuser ? '🔑 超級使用者' : '👤 一般使用者'}
+                        </div>
+                        <div class="user-meta">
+                            <strong>建立時間:</strong> ${formatDate(user.created_at)}
+                            ${user.updated_at ? ` | <strong>更新時間:</strong> ${formatDate(user.updated_at)}` : ''}
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('currentUserInfo').innerHTML = userInfo;
+                
+            } catch (error) {
+                showStatus('currentUserInfo', `❌ 取得使用者資訊失敗: ${error.message}`, 'error');
+            }
+        }
+
+        // 使用者管理功能
+        async function getUsers() {
+            if (!currentToken) {
+                showStatus('usersList', '❌ 請先登入', 'error');
+                return;
+            }
+
+            showLoading('usersList');
+
+            try {
+                const users = await apiRequest('/users/');
+                
+                let usersHtml = '<h4>使用者列表</h4>';
+                users.forEach(user => {
+                    usersHtml += `
+                        <div class="user-item">
+                            <h4>👤 ${user.username}</h4>
+                            <div class="user-meta">
+                                <strong>ID:</strong> ${user.id} | 
+                                <strong>電子郵件:</strong> ${user.email} | 
+                                <strong>全名:</strong> ${user.full_name || '未設定'} | 
+                                <strong>狀態:</strong> ${user.is_active ? '✅ 啟用' : '❌ 停用'} | 
+                                <strong>權限:</strong> ${user.is_superuser ? '🔑 超級使用者' : '👤 一般使用者'}
+                            </div>
+                            <div class="user-meta">
+                                <strong>建立時間:</strong> ${formatDate(user.created_at)}
+                                ${user.updated_at ? ` | <strong>更新時間:</strong> ${formatDate(user.updated_at)}` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('usersList').innerHTML = usersHtml;
+                
+            } catch (error) {
+                showStatus('usersList', `❌ 取得使用者列表失敗: ${error.message}`, 'error');
+            }
+        }
+
+        document.getElementById('updateUserForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearStatus('updateUserStatus');
+            showLoading('updateUserStatus');
+
+            try {
+                const userId = document.getElementById('updateUserId').value;
+                const updateData = {};
+                
+                const username = document.getElementById('updateUsername').value;
+                const email = document.getElementById('updateEmail').value;
+                const fullName = document.getElementById('updateFullName').value;
+                
+                if (username) updateData.username = username;
+                if (email) updateData.email = email;
+                if (fullName) updateData.full_name = fullName;
+
+                await apiRequest(`/users/${userId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(updateData)
+                });
+
+                showStatus('updateUserStatus', '✅ 使用者資訊更新成功！', 'success');
+                document.getElementById('updateUserForm').reset();
+                
+            } catch (error) {
+                showStatus('updateUserStatus', `❌ 更新失敗: ${error.message}`, 'error');
+            }
+        });
+
+        document.getElementById('deleteUserForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearStatus('deleteUserStatus');
+            showLoading('deleteUserStatus');
+
+            try {
+                const userId = document.getElementById('deleteUserId').value;
+
+                await apiRequest(`/users/${userId}`, {
+                    method: 'DELETE'
+                });
+
+                showStatus('deleteUserStatus', '✅ 使用者刪除成功！', 'success');
+                document.getElementById('deleteUserForm').reset();
+                
+            } catch (error) {
+                showStatus('deleteUserStatus', `❌ 刪除失敗: ${error.message}`, 'error');
+            }
+        });
+
+        // 文章管理功能
+        async function getPosts() {
+            const limit = document.getElementById('postsLimit').value;
+            const publishedOnly = document.getElementById('publishedOnly').checked;
+
+            showLoading('postsList');
+
+            try {
+                const posts = await apiRequest(`/posts/?limit=${limit}&published_only=${publishedOnly}`);
+                
+                let postsHtml = '<h4>文章列表</h4>';
+                if (posts.length === 0) {
+                    postsHtml += '<p>目前沒有文章</p>';
+                } else {
+                    posts.forEach(post => {
+                        postsHtml += `
+                            <div class="post-item">
+                                <h4>📰 ${post.title}</h4>
+                                <div class="post-meta">
+                                    <strong>ID:</strong> ${post.id} | 
+                                    <strong>作者ID:</strong> ${post.author_id} | 
+                                    <strong>狀態:</strong> ${post.is_published ? '✅ 已發布' : '📝 草稿'} | 
+                                    <strong>建立時間:</strong> ${formatDate(post.created_at)}
+                                </div>
+                                <div class="post-content">${post.content || '無內容'}</div>
+                            </div>
+                        `;
+                    });
+                }
+                
+                document.getElementById('postsList').innerHTML = postsHtml;
+                
+            } catch (error) {
+                showStatus('postsList', `❌ 取得文章列表失敗: ${error.message}`, 'error');
+            }
+        }
+
+        async function getMyPosts() {
+            if (!currentToken) {
+                showStatus('myPostsList', '❌ 請先登入', 'error');
+                return;
+            }
+
+            showLoading('myPostsList');
+
+            try {
+                const posts = await apiRequest('/posts/my-posts');
+                
+                let postsHtml = '<h4>我的文章</h4>';
+                if (posts.length === 0) {
+                    postsHtml += '<p>您還沒有任何文章</p>';
+                } else {
+                    posts.forEach(post => {
+                        postsHtml += `
+                            <div class="post-item">
+                                <h4>📰 ${post.title}</h4>
+                                <div class="post-meta">
+                                    <strong>ID:</strong> ${post.id} | 
+                                    <strong>狀態:</strong> ${post.is_published ? '✅ 已發布' : '📝 草稿'} | 
+                                    <strong>建立時間:</strong> ${formatDate(post.created_at)}
+                                </div>
+                                <div class="post-content">${post.content || '無內容'}</div>
+                                <div class="actions">
+                                    <button class="btn btn-sm btn-success" onclick="editPost(${post.id})">✏️ 載入編輯</button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteMyPost(${post.id})">🗑️ 刪除</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+                
+                document.getElementById('myPostsList').innerHTML = postsHtml;
+                
+            } catch (error) {
+                showStatus('myPostsList', `❌ 取得我的文章失敗: ${error.message}`, 'error');
+            }
+        }
+
+        // 刪除我的文章
+        async function deleteMyPost(postId) {
+            if (!currentToken) {
+                alert('❌ 請先登入');
+                return;
+            }
+
+            if (!confirm(`確定要刪除這篇文章嗎？`)) {
+                return;
+            }
+
+            try {
+                await apiRequest(`/posts/${postId}`, {
+                    method: 'DELETE'
+                });
+
+                alert('✅ 文章刪除成功！');
+                // 重新載入我的文章列表
+                getMyPosts();
+                
+            } catch (error) {
+                alert(`❌ 刪除失敗: ${error.message}`);
+            }
+        }
+
+        // 編輯文章功能
+        async function editPost(postId) {
+            if (!currentToken) {
+                alert('❌ 請先登入');
+                return;
+            }
+
+            try {
+                // 取得文章詳細資訊
+                const post = await apiRequest(`/posts/${postId}`);
+                
+                // 填充編輯表單
+                document.getElementById('updatePostId').value = post.id;
+                document.getElementById('updatePostTitle').value = post.title;
+                document.getElementById('updatePostContent').value = post.content;
+                document.getElementById('updatePostPublished').checked = post.is_published;
+                
+                // 切換到文章管理標籤並顯示更新表單
+                showTab('posts');
+                
+                // 滾動到更新表單
+                document.getElementById('updatePostForm').scrollIntoView({ behavior: 'smooth' });
+                
+                // 顯示成功訊息
+                showStatus('updatePostStatus', `✅ 已載入文章「${post.title}」進行編輯`, 'success');
+                
+            } catch (error) {
+                alert(`❌ 載入文章失敗: ${error.message}`);
+            }
+        }
+
+        // 清除更新文章表單
+        function clearUpdatePostForm() {
+            document.getElementById('updatePostForm').reset();
+            clearStatus('updatePostStatus');
+        }
+
+        document.getElementById('createPostForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearStatus('createPostStatus');
+            showLoading('createPostStatus');
+
+            try {
+                const postData = {
+                    title: document.getElementById('postTitle').value,
+                    content: document.getElementById('postContent').value,
+                    is_published: document.getElementById('postPublished').checked
+                };
+
+                await apiRequest('/posts/', {
+                    method: 'POST',
+                    body: JSON.stringify(postData)
+                });
+
+                showStatus('createPostStatus', '✅ 文章建立成功！', 'success');
+                document.getElementById('createPostForm').reset();
+                
+                // 自動重新載入我的文章
+                setTimeout(() => getMyPosts(), 1000);
+                
+            } catch (error) {
+                showStatus('createPostStatus', `❌ 建立文章失敗: ${error.message}`, 'error');
+            }
+        });
+
+        document.getElementById('updatePostForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearStatus('updatePostStatus');
+            showLoading('updatePostStatus');
+
+            try {
+                const postId = document.getElementById('updatePostId').value;
+                const updateData = {};
+                
+                const title = document.getElementById('updatePostTitle').value;
+                const content = document.getElementById('updatePostContent').value;
+                const isPublished = document.getElementById('updatePostPublished').checked;
+                
+                if (title) updateData.title = title;
+                if (content) updateData.content = content;
+                updateData.is_published = isPublished;
+
+                await apiRequest(`/posts/${postId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(updateData)
+                });
+
+                showStatus('updatePostStatus', '✅ 文章更新成功！', 'success');
+                document.getElementById('updatePostForm').reset();
+                
+                // 自動重新載入我的文章
+                setTimeout(() => getMyPosts(), 1000);
+                
+            } catch (error) {
+                showStatus('updatePostStatus', `❌ 更新失敗: ${error.message}`, 'error');
+            }
+        });
+
+        document.getElementById('deletePostForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearStatus('deletePostStatus');
+            showLoading('deletePostStatus');
+
+            try {
+                const postId = document.getElementById('deletePostId').value;
+
+                await apiRequest(`/posts/${postId}`, {
+                    method: 'DELETE'
+                });
+
+                showStatus('deletePostStatus', '✅ 文章刪除成功！', 'success');
+                document.getElementById('deletePostForm').reset();
+                
+            } catch (error) {
+                showStatus('deletePostStatus', `❌ 刪除失敗: ${error.message}`, 'error');
+            }
+        });
+
+        // API 狀態測試
+        async function testAPIStatus() {
+            showLoading('apiStatus');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                if (response.ok) {
+                    showStatus('apiStatus', '✅ API 服務正常運行！', 'success');
+                } else {
+                    showStatus('apiStatus', '⚠️ API 服務回應異常，但可能仍在運行。', 'info');
+                }
+            } catch (error) {
+                showStatus('apiStatus', `❌ 無法連接到 API 服務: ${error.message}。請確保後端服務正在運行。`, 'error');
+            }
+        }
+
+        // 頁面載入時的初始化
+        window.addEventListener('load', () => {
+            // 檢查是否有儲存的token
+            const savedToken = localStorage.getItem('token');
+            if (savedToken) {
+                currentToken = savedToken;
+                showStatus('loginStatus', '🔑 已載入儲存的登入狀態', 'info');
+            }
+            
+            // 測試API狀態
+            testAPIStatus();
+        });
+    </script>
+</body>
+</html>

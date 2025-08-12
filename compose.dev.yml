@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: fastapi-jwt-app-dev
+    ports:
+      - "8080:8080"
+    environment:
+      - DEBUG=true
+      - SECRET_KEY=dev-secret-key
+    volumes:
+      - .:/app
+      - ./data:/app/data
+    restart: unless-stopped
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080", "--reload"]
+    networks:
+      - app-network-dev
+
+networks:
+  app-network-dev:
+    driver: bridge
